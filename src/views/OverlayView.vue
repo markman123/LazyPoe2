@@ -30,6 +30,9 @@ import { inList, noteAnchor, unpricedRewards, type ScreenLine } from "../item/sc
 import { inTooltip, wellNotes } from "../item/screen-base";
 import { hasModPool, readTiers, screenItem } from "../item/screen-families";
 import { matchPriced } from "../item/screen-language";
+import { fetchSkillPrice, knownSkillPrice, skillRewards, type SkillPrice, type SkillReward } from "../item/skill-prices";
+import { currencyName } from "../item/listing";
+import { shownAmount } from "../item/trade-listing";
 import { screenMessage } from "../screen-message";
 import MarketView from "../components/MarketView.vue";
 import { exchangeUrl, marketName } from "../item/market";
@@ -40,7 +43,7 @@ import { applyLanguage, t } from "../i18n";
 import { debugState, watchDebugState } from "../debug";
 import type { ItemCopyEvent } from "../events";
 import { applyStrikeRemoved, applyTextColors, changesBetween, getSettings, saveSettings, type Settings } from "../settings";
-import { priceLabel, prices, refreshPrices } from "../prices";
+import { priceLabel, prices, refreshPrices, valueLabel } from "../prices";
 import { followLeague, LEAGUE_UNKNOWN } from "../league";
 import { modData } from "../mod-data";
 import { UNKNOWN_BASE, tradeSearch, tradeUrl } from "../item/trade";
@@ -652,18 +655,31 @@ async function showPriceLabels(lines: ScreenLine[], again = false, session?: num
   const units = settings.value?.prices?.enabled ? settings.value.prices.units : [];
   const values = prices.snapshot?.values;
   if (!values || !units.length) return false;
-  const matched = matchPriced(lines, Object.keys(values), modData);
-  const rewards = unpricedRewards(lines, matched);
-  if (!matched.length && !rewards.length) return false;
+  const gems = skillRewards(lines);
+  const gemLines = new Set(gems.map((g) => g.line));
+  const others = lines.filter((l) => !gemLines.has(l));
+  const matched = matchPriced(others, Object.keys(values), modData);
+  const rewards = unpricedRewards(others, matched);
+  if (!matched.length && !rewards.length && !gems.length) return false;
   // The list's lines only: not a name read elsewhere on screen (the minimap…).
-  const kept = new Set<object>(inList<{ x: number; y: number; width: number; height: number }>([...matched, ...rewards]));
+  const kept = new Set<object>(inList<{ x: number; y: number; width: number; height: number }>([...matched, ...rewards, ...gems.map((g) => g.line)]));
   const found = matched.filter((m) => kept.has(m));
   const unpriced = rewards.filter((l) => kept.has(l));
-  if (!found.length && !unpriced.length) return false;
+  const skills = gems.filter((g) => kept.has(g.line));
+  if (!found.length && !unpriced.length && !skills.length) return false;
+  const league = prices.snapshot!.league;
+  const skillTags = skills.map((skill) => {
+    const { x, y, width, height, text } = skill.line;
+    const tag: PriceTag = { x: x + width, y, height, text: t("checking…"), muted: true, key: text };
+    const known = knownSkillPrice(league, skill.name, skill.level);
+    if (known) showSkillPrice(tag, known, units);
+    return { skill, tag, pending: !known };
+  });
   const tags: PriceTag[] = [
     ...found.map((m) => ({ x: m.x + m.width, y: m.y, height: m.height, text: priceLabel(m.name, units, m.count) || "?", muted: false, key: m.name, value: values[m.name] === undefined ? undefined : values[m.name] * m.count })),
     // Rewards poe.ninja has no price for (named skill and support gems…): said so, greyed.
     ...unpriced.map((l) => ({ x: l.x + l.width, y: l.y, height: l.height, text: /^(skill|support)\s*[:;]/i.test(l.text.trim()) ? "no economy quote" : t("no price"), muted: true, key: l.text })),
+    ...skillTags.map((s) => s.tag),
   ];
   // Read again on the same page (most lines found again): a line this read missed keeps its
   // label, so it doesn't blink on and off from one read to the next.
@@ -674,30 +690,79 @@ async function showPriceLabels(lines: ScreenLine[], again = false, session?: num
     }
   }
   lastTags = tags;
-  // The most expensive line stands out (Options → Experimental), when there are several.
-  const priced = tags.filter((tag) => tag.value !== undefined);
-  const highest = settings.value?.screenReadBest && priced.length > 1 ? Math.max(...priced.map((tag) => tag.value!)) : undefined;
-  const labels: { x: number; y: number; height: number; text: string; muted: boolean; live?: boolean; best?: boolean }[] = tags.map(({ x, y, height, text, muted, value }) => ({
-    x, y, height, text, muted, best: highest !== undefined && value === highest,
-  }));
-  // Above the first line: the prices come from an experimental screen read.
-  // Of all the labels, kept ones included.
-  const first = noteAnchor(tags.map((tag) => ({ ...tag, width: 0 })))!;
-  labels.push({
-    x: first.x,
-    y: Math.round(first.y - first.height * 1.4),
-    height: first.height,
-    text: t("Experimental OCR: a line may be missed or misread"),
-    muted: true,
-    // Read again by itself (Options → Experimental): "OCR ON" with a green dot while it runs.
-    live: !!settings.value?.screenReadFollow,
-  });
-  try {
-    await invoke("show_labels", { session, labels, names: [...found.map((m) => m.name), ...unpriced.map(l=>l.text)] });
-    return true;
-  } catch {
-    // A rejected label session must never fall back to reopening the OCR panel.
-    return true;
+  const names = [...found.map((m) => m.name), ...unpriced.map((l) => l.text), ...skills.map((s) => s.line.text)];
+  /** False once the labels are gone (key, click, scroll, game left, newer read). */
+  const put = async (): Promise<boolean> => {
+    // The most expensive line stands out (Options → Experimental), when there are several.
+    const priced = tags.filter((tag) => tag.value !== undefined);
+    const highest = settings.value?.screenReadBest && priced.length > 1 ? Math.max(...priced.map((tag) => tag.value!)) : undefined;
+    const labels: { x: number; y: number; height: number; text: string; muted: boolean; live?: boolean; best?: boolean }[] = tags.map(({ x, y, height, text, muted, value }) => ({
+      x, y, height, text, muted, best: highest !== undefined && value === highest,
+    }));
+    // Above the first line: the prices come from an experimental screen read.
+    // Of all the labels, kept ones included.
+    const first = noteAnchor(tags.map((tag) => ({ ...tag, width: 0 })))!;
+    labels.push({
+      x: first.x,
+      y: Math.round(first.y - first.height * 1.4),
+      height: first.height,
+      text: t("Experimental OCR: a line may be missed or misread"),
+      muted: true,
+      // Read again by itself (Options → Experimental): "OCR ON" with a green dot while it runs.
+      live: !!settings.value?.screenReadFollow,
+    });
+    try {
+      await invoke("show_labels", { session, labels, names });
+      return true;
+    } catch {
+      return false;
+    }
+  };
+  // Trade searches only follow the player's own key press, never an automatic re-read.
+  const pending = again ? [] : skillTags.filter((s) => s.pending);
+  if ((await put()) && pending.length) void priceSkills(pending, league, units, put);
+  // A rejected label session must never fall back to reopening the OCR panel.
+  return true;
+}
+
+/** A skill's label: what its cheapest sellers ask, and how many listings there are. */
+function showSkillPrice(tag: PriceTag, price: SkillPrice, units: string[]) {
+  if (price.value === undefined) {
+    tag.text = t("none listed");
+    return;
+  }
+  const asked = `${shownAmount(price.amount!)} ${currencyName(price.currency!)}`;
+  const converted = units.includes(price.currency!) ? "" : valueLabel(price.value, units);
+  tag.text = `≈ ${asked}${converted ? ` (${converted})` : ""} · ${t("{n} listed", { n: price.total })}`;
+  tag.value = price.value;
+  tag.muted = false;
+}
+
+/** The longest wait for the trade site's limits worth keeping the labels up for. */
+const LONGEST_SKILL_WAIT = 12;
+/** One lookup after the other, each price shown as it arrives. Stops when the labels are gone. */
+async function priceSkills(pending: { skill: SkillReward; tag: PriceTag }[], league: string, units: string[], put: () => Promise<boolean>) {
+  const revision = ocrRevision;
+  const queue = [...pending];
+  while (queue.length && revision === ocrRevision) {
+    const { skill, tag } = queue[0]!;
+    try {
+      showSkillPrice(tag, await fetchSkillPrice(league, skill.name, skill.level, prices.snapshot!), units);
+    } catch (e) {
+      const wait = Number(/^wait:(\d+)/.exec(String(e))?.[1]);
+      if (wait && wait <= LONGEST_SKILL_WAIT) {
+        await new Promise((done) => setTimeout(done, wait * 1000));
+        continue;
+      }
+      if (wait) {
+        for (const rest of queue) rest.tag.text = t("trade limit: try in {n} s", { n: wait });
+        await put();
+        return;
+      }
+      tag.text = t("lookup failed");
+    }
+    queue.shift();
+    if (revision !== ocrRevision || !(await put())) return;
   }
 }
 

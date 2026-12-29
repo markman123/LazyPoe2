@@ -1563,8 +1563,13 @@ export const RU: Record<string, string> = {
     "Если игра на корейском, LazyPoe2 пока не может прочитать тексты с экрана (Колодец душ, том рунотворческих узоров) и время из /played. Счётчики вкладки валюты от языка не зависят.",
   "With the game in Traditional Chinese, LazyPoe2 can't read the texts on screen yet (Well of Souls, Runeshape tome), nor the time given by /played. The Currency tab's counters don't depend on the language.":
     "Если игра на традиционном китайском, LazyPoe2 пока не может прочитать тексты с экрана (Колодец душ, том рунотворческих узоров) и время из /played. Счётчики вкладки валюты от языка не зависят.",
-  "Named Skill/Support rewards may have no poe.ninja economy quote. Their level, quality and sockets affect trade prices. Copy the obtained gem and use Price check for a matching trade search; no trade searches are sent automatically for OCR reward rows.":
-    "У наград с названным умением или камнем поддержки может не быть цены на poe.ninja. Их уровень, качество и гнёзда влияют на цену. Скопируйте полученный камень и воспользуйтесь проверкой цены, чтобы найти такой же; для строк наград, прочитанных с экрана, поиск на торговом сайте сам не отправляется.",
+  "\"Skill Level\" rewards are priced from the trade site's Instant Buyout listings of the uncorrupted gem at that level: the middle one of the 10 cheapest, a rough estimate. The screen read key sends these searches, within the site's limits. Other Skill/Support rewards have no poe.ninja economy quote: copy the obtained gem and use Price check.":
+    "Награды «Skill Level» оцениваются по лотам с мгновенным выкупом неосквернённого камня этого уровня: средний из 10 самых дешёвых, это примерная оценка. Эти поиски отправляет клавиша чтения экрана в пределах ограничений сайта. У других наград с умением или камнем поддержки нет цены на poe.ninja: скопируйте полученный камень и воспользуйтесь проверкой цены.",
+  "checking…": "проверка…",
+  "none listed": "лотов нет",
+  "{n} listed": "лотов: {n}",
+  "trade limit: try in {n} s": "лимит поиска: повторите через {n} с",
+  "lookup failed": "не удалось узнать",
   "On the game's Currency tab: the price of each stack in its cell, and the total.":
     "На вкладке валюты в игре: цена каждой стопки в её ячейке и сумма.",
   "Each screen read needs its own key press. The labels hide as soon as you press a key, click or scroll, when you leave the game, and after 10 seconds at most. Press the shortcut again to read the page again.":

@@ -32,7 +32,7 @@ onUnmounted(() => unlisten?.());
 </script>
 
 <template>
-  <p class="help">{{ t("Named Skill/Support rewards may have no poe.ninja economy quote. Their level, quality and sockets affect trade prices. Copy the obtained gem and use Price check for a matching trade search; no trade searches are sent automatically for OCR reward rows.") }}</p>
+  <p class="help">{{ t("\"Skill Level\" rewards are priced from the trade site's Instant Buyout listings of the uncorrupted gem at that level: the middle one of the 10 cheapest, a rough estimate. The screen read key sends these searches, within the site's limits. Other Skill/Support rewards have no poe.ninja economy quote: copy the obtained gem and use Price check.") }}</p>
   <section v-if="settings" class="experimental">
     <h2>{{ t("Experimental") }} <span class="badge">{{ t("beta") }}</span></h2>
     <label class="check">

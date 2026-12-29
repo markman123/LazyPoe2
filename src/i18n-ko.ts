@@ -1459,8 +1459,13 @@ export const KO: Record<string, string> = {
     "게임이 한국어일 때 LazyPoe2는 아직 화면의 텍스트(영혼의 우물, Runeshape 고서)와 /played가 알려 주는 시간을 읽을 수 없습니다. 화폐 탭의 숫자는 언어와 관계없습니다.",
   "With the game in Traditional Chinese, LazyPoe2 can't read the texts on screen yet (Well of Souls, Runeshape tome), nor the time given by /played. The Currency tab's counters don't depend on the language.":
     "게임이 중국어 번체일 때 LazyPoe2는 아직 화면의 텍스트(영혼의 우물, Runeshape 고서)와 /played가 알려 주는 시간을 읽을 수 없습니다. 화폐 탭의 숫자는 언어와 관계없습니다.",
-  "Named Skill/Support rewards may have no poe.ninja economy quote. Their level, quality and sockets affect trade prices. Copy the obtained gem and use Price check for a matching trade search; no trade searches are sent automatically for OCR reward rows.":
-    "이름이 있는 스킬/보조 보상에는 poe.ninja 시세가 없을 수 있습니다. 레벨, 퀄리티, 홈이 거래 가격에 영향을 줍니다. 얻은 젬을 복사한 다음 가격 확인으로 맞는 거래를 검색하세요. 화면에서 읽은 보상 줄에 대해서는 거래 검색을 자동으로 보내지 않습니다.",
+  "\"Skill Level\" rewards are priced from the trade site's Instant Buyout listings of the uncorrupted gem at that level: the middle one of the 10 cheapest, a rough estimate. The screen read key sends these searches, within the site's limits. Other Skill/Support rewards have no poe.ninja economy quote: copy the obtained gem and use Price check.":
+    "\"Skill Level\" 보상은 해당 레벨의 타락하지 않은 젬의 즉시 구매 매물로 가격을 매깁니다. 가장 싼 10개 중 가운데 값이며 대략적인 추정입니다. 화면 읽기 키를 누르면 사이트 제한 안에서 이 검색을 보냅니다. 그 밖의 스킬/보조 보상에는 poe.ninja 시세가 없으니, 얻은 젬을 복사한 다음 가격 확인을 사용하세요.",
+  "checking…": "확인 중…",
+  "none listed": "매물 없음",
+  "{n} listed": "매물 {n}개",
+  "trade limit: try in {n} s": "거래 제한: {n}초 뒤 다시 시도",
+  "lookup failed": "조회 실패",
   "On the game's Currency tab: the price of each stack in its cell, and the total.":
     "게임의 화폐 탭에서: 각 중첩의 가격을 칸에, 그리고 합계를 표시합니다.",
   "Each screen read needs its own key press. The labels hide as soon as you press a key, click or scroll, when you leave the game, and after 10 seconds at most. Press the shortcut again to read the page again.":

@@ -1419,8 +1419,13 @@ export const ZH_HANT: Record<string, string> = {
     "遊戲為韓文時，LazyPoe2 尚無法讀取畫面上的文字（靈魂之井、符文塑形典籍），也無法讀取 /played 提供的時間。通貨倉庫頁的計數不受語言影響。",
   "With the game in Traditional Chinese, LazyPoe2 can't read the texts on screen yet (Well of Souls, Runeshape tome), nor the time given by /played. The Currency tab's counters don't depend on the language.":
     "遊戲為繁體中文時，LazyPoe2 尚無法讀取畫面上的文字（靈魂之井、符文塑形典籍），也無法讀取 /played 提供的時間。通貨倉庫頁的計數不受語言影響。",
-  "Named Skill/Support rewards may have no poe.ninja economy quote. Their level, quality and sockets affect trade prices. Copy the obtained gem and use Price check for a matching trade search; no trade searches are sent automatically for OCR reward rows.":
-    "具名的技能／輔助獎勵可能沒有 poe.ninja 經濟報價。其等級、品質與插槽會影響交易價格。請複製取得的寶石並使用查價進行對應的交易搜尋；不會為 OCR 獎勵列自動傳送交易搜尋。",
+  "\"Skill Level\" rewards are priced from the trade site's Instant Buyout listings of the uncorrupted gem at that level: the middle one of the 10 cheapest, a rough estimate. The screen read key sends these searches, within the site's limits. Other Skill/Support rewards have no poe.ninja economy quote: copy the obtained gem and use Price check.":
+    "「Skill Level」獎勵以該等級未汙染寶石的直購上架計價：取最便宜 10 筆的中間值，僅為粗略估計。按下畫面讀取鍵時會在網站限制內傳送這些搜尋。其他技能／輔助獎勵沒有 poe.ninja 經濟報價：請複製取得的寶石並使用查價。",
+  "checking…": "查詢中…",
+  "none listed": "無上架",
+  "{n} listed": "{n} 筆上架",
+  "trade limit: try in {n} s": "交易限制：{n} 秒後再試",
+  "lookup failed": "查詢失敗",
   "On the game's Currency tab: the price of each stack in its cell, and the total.":
     "在遊戲的通貨倉庫頁：每疊的價格顯示在其格子中，並顯示總計。",
   "Each screen read needs its own key press. The labels hide as soon as you press a key, click or scroll, when you leave the game, and after 10 seconds at most. Press the shortcut again to read the page again.":

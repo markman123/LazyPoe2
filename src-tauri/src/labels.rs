@@ -25,6 +25,8 @@ pub const LABELS: &str = "labels";
 /// How long the labels stay: time to read a list, without staying long over another page.
 const SHOWN_FOR: Duration = Duration::from_secs(10);
 static SHOWN: AtomicBool = AtomicBool::new(false);
+/** Counts the times labels were put: the last one owns the delay (skill prices arrive one by one). */
+static PUTS: AtomicU64 = AtomicU64::new(0);
 
 /// The player pressed a key, clicked or scrolled since the last screen read began. Only that: not
 /// which key, nor how many times.
@@ -135,8 +137,9 @@ pub fn show_labels(app: AppHandle, labels: Vec<Label>, names: Vec<String>, sessi
         return Err("expired screen read".into());
     }
     let since = Instant::now();
+    let put = PUTS.fetch_add(1, Ordering::SeqCst) + 1;
     std::thread::spawn(move || {
-        while session_current(session) {
+        while session_current(session) && PUTS.load(Ordering::SeqCst) == put {
             if must_hide(since.elapsed(), win::is_game_focused(), input_seen()) {
                 // Unless a new read began just now: it isn't cancelled.
                 if end_session(session) {
