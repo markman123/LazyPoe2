@@ -53,6 +53,7 @@ import { clashingMods } from "../item/craft-catalogue";
 import { priceLabel, prices, valueLabel } from "../prices";
 import { defaultScope, gradeColourOf, hasScores, itemGrades, itemScore, modTypes, rangeLabel, ruleFor, verdict, withRule, type ItemRules, type RuleMode, type RuleRanges } from "../item/item-rules";
 import TierMarks from "./TierMarks.vue";
+import UniqueCard from "./UniqueCard.vue";
 import { debugLog, debugState } from "../debug";
 
 const props = withDefaults(
@@ -84,6 +85,8 @@ const props = withDefaults(
     compare?: boolean;
     /** Opened by the compare shortcut: the comparison is shown at once. */
     compareNow?: boolean;
+    /** A unique's price and rolls (undefined: turned off). */
+    uniqueCard?: { league: string; units: string[] };
   }>(),
   { columns: 1, currencyBar: false, defaultCurrencies: () => BASIC_CURRENCIES, hidden: () => [], showChances: false },
 );
@@ -838,6 +841,8 @@ onUnmounted(() => headObserver.disconnect());
         </li>
       </ul>
     </div>
+
+    <UniqueCard v-if="uniqueCard" :item="item" v-bind="uniqueCard" @layout="emit('layout')" />
 
     <!-- A unique has no prefixes or suffixes to craft: its own modifiers instead. -->
     <div v-if="uniqueMods.length" class="group unique-mods" data-role="defence">

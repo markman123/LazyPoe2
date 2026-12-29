@@ -64,6 +64,10 @@ onUnmounted(() => unlisten?.());
           {{ t(gameName(u.name)) }}
         </label>
       </div>
+      <label class="check">
+        <input type="checkbox" :checked="!!settings.prices.uniques" @change="update({ uniques: !settings.prices.uniques })" />
+        {{ t("On unique items, show their price and how well they rolled (poe.ninja)") }}
+      </label>
       <button class="refresh" :disabled="refreshing" @click="refreshNow">
         {{ refreshing ? t("Refreshing…") : t("Refresh prices now") }}
       </button>

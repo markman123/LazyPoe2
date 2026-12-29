@@ -11,6 +11,7 @@ import { instantBuyoutFromSearch } from "../item/listing-sale-type";
 import { withPriceCurrency, filterListingCurrencies, SEARCH_PRICE_CURRENCIES, fetchBoundedBatches, hasListingPrice } from "../item/listing-currency-filter";
 import { answeredAt, isOwnAccount, toListing, type Listing, type SearchAnswer } from "../item/trade-listing";
 import NinjaPrice from "./NinjaPrice.vue";
+import UniqueCard from "./UniqueCard.vue";
 import { quotedGem } from "../prices";
 import LoginNote from "./LoginNote.vue";
 import SearchAge from "./SearchAge.vue";
@@ -66,6 +67,8 @@ const props = defineProps<{
   league: string;
   /** The units poe.ninja's prices are shown in (undefined: these prices are turned off). */
   priceUnits?: string[];
+  /** A unique's price and rolls (undefined: turned off). */
+  uniqueCard?: { league: string; units: string[] };
   /** Item check rules with points: each listing gets its gear score. */
   rules?: ItemRules;
   /** The item check's rules (its tier marks), for the title bar or border colour. */
@@ -427,6 +430,7 @@ watch([found, () => props.league], () => {
     </header>
     <!-- Whatever the trade site answers: from the prices already loaded. -->
     <NinjaPrice v-if="quoted || noPrice" :name="quoted ?? ''" :units="priceUnits" :league="league" @layout="emit('layout')" />
+    <UniqueCard v-if="uniqueCard" :item="item" v-bind="uniqueCard" @layout="emit('layout')" />
     <div v-if="item.unidentified" class="pane hidden-mods">
       <b>{{ item.unidentifiedTier ? t("Unidentified (Tier {tier})", { tier: item.unidentifiedTier }) : t("Unidentified") }}</b>
       <template v-if="!asUnique"><p v-for="note in unidentifiedNotes(item, baseSearched)" :key="note">{{ t(note) }}</p></template>

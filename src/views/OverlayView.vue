@@ -141,6 +141,11 @@ const leagues = followLeague(
   () => refreshPrices(settings.value?.prices),
 );
 const league = leagues.league;
+/** The unique card's settings, when turned on. */
+const uniqueCard = computed(() => {
+  const p = settings.value?.prices;
+  return p?.enabled && p.uniques ? { league: p.league ?? "", units: p.units } : undefined;
+});
 /** Before a search on the trade site: without a league, says so and nothing opens. */
 async function leagueKnown(): Promise<boolean> {
   if (await leagues.resolve()) return true;
@@ -943,6 +948,7 @@ async function searchTrade() {
       :options="settings?.trade"
       :league="league"
       :price-units="settings?.prices?.enabled ? settings.prices.units : undefined"
+      :unique-card="uniqueCard"
       :rules="settings?.itemCheck?.showScore && !scoreSkipped(item, settings.itemCheck.tradeSkip) ? profileRules(settings) : undefined"
       :grade-rules="profileRules(settings)"
       :own-levels="settings?.itemCheck?.showScore && !scoreSkipped(item, settings.itemCheck.scoreSkip) ? settings?.itemCheck?.levels : undefined"
@@ -957,6 +963,7 @@ async function searchTrade() {
       :default-currencies="settings?.defaultCurrencies"
       :multi-currency="settings?.currencyMulti"
       :price-units="settings?.prices?.enabled ? settings.prices.units : []"
+      :unique-card="uniqueCard"
       :hidden="settings?.overlay.hiddenSections"
       :show-chances="settings?.showChances"
       :rules="profileRules(settings)"

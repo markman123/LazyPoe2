@@ -36,6 +36,7 @@ const COMMANDS: &[&str] = &[
     "price_leagues",
     "price_overview",
     "price_details",
+    "unique_overview",
     "open_options",
     "open_help",
     "back_to_overlay",

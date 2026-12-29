@@ -42,6 +42,7 @@
     "allow-price-leagues",
     "allow-price-overview",
     "allow-price-details",
+    "allow-unique-overview",
     "allow-trade-exchange",
     "allow-trade-travel",
     "allow-travel-status",

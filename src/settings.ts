@@ -222,7 +222,7 @@ export interface Settings {
   /** Several currencies ticked at once in the bar; off (default): clicking one unticks the others. */
   currencyMulti: boolean;
   /** Currency prices from poe.ninja: league ("" = current softcore league) and units shown. */
-  prices: { enabled: boolean; league: string; units: ("exalted" | "chaos" | "divine")[] };
+  prices: { enabled: boolean; league: string; units: ("exalted" | "chaos" | "divine")[]; /** The card on unique items: price and rolls. */ uniques?: boolean };
   /** "Search on the trade site": same base or any item of its kind, lowest value searched (% of the item's), which listings. */
   /** Travel to a seller's hideout: the version of its warning accepted, 0 = off. Changed by travel_turn_on and travel_turn_off only. */
   travelAccepted: number;

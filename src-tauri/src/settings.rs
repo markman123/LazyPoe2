@@ -367,11 +367,13 @@ pub struct PriceSettings {
     pub league: String,
     /// Currencies the prices are shown in: any of "exalted", "chaos", "divine".
     pub units: Vec<String>,
+    /// A card on a unique item: its poe.ninja price and how well it rolled. Off by default.
+    pub uniques: bool,
 }
 
 impl Default for PriceSettings {
     fn default() -> Self {
-        Self { enabled: true, league: String::new(), units: vec!["exalted".into()] }
+        Self { enabled: true, league: String::new(), units: vec!["exalted".into()], uniques: false }
     }
 }
 

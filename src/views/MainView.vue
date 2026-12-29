@@ -40,6 +40,11 @@ const market = computed(() => (item.value ? marketName(item.value, modData, pric
 const error = ref<string | null>(null);
 const pasted = ref("");
 const settings = ref<Settings | null>(null);
+/** The unique card's settings, when turned on. */
+const uniqueCard = computed(() => {
+  const p = settings.value?.prices;
+  return p?.enabled && p.uniques ? { league: p.league ?? "", units: p.units } : undefined;
+});
 /** Options view (gear button in the title bar) instead of the item tester. */
 const optionsOpen = ref(false);
 /** Help view ("?" in the title bar): each feature and how to use it. */
@@ -237,6 +242,7 @@ onUnmounted(() => {
     />
     <ItemView v-else-if="item" :item="item" currency-bar :default-currencies="settings?.defaultCurrencies" :multi-currency="settings?.currencyMulti" :show-chances="settings?.showChances"
       :price-units="settings?.prices?.enabled ? settings.prices.units : []"
+      :unique-card="uniqueCard"
       :rules="profileRules(settings)"
       :score-levels="settings?.itemCheck?.showScore && !scoreSkipped(item, settings.itemCheck.scoreSkip) ? settings?.itemCheck?.levels : undefined"
       :my-gear="settings?.myGear"

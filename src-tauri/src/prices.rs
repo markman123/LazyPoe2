@@ -10,6 +10,9 @@ const API: &str = "https://poe.ninja/poe2/api";
 /// liquid emotions, catalysts, verisium, forgemarks).
 const CATEGORIES: [&str; 15] = ["Currency", "Fragments", "Abyss", "UncutGems", "LineageSupportGems", "Essences", "SoulCores", "Idols", "Runes", "Ritual", "Expedition", "Delirium", "Breach", "Verisium", "Forgemarks"];
 
+/// poe.ninja's unique item overviews, read only when the unique card is turned on.
+const UNIQUE_CATEGORIES: [&str; 7] = ["UniqueWeapons", "UniqueArmours", "UniqueAccessories", "UniqueJewels", "UniqueFlasks", "UniqueCharms", "UniqueTablets"];
+
 async fn get(url: reqwest::Url) -> Result<Value, String> {
     let client = reqwest::Client::builder()
         .user_agent(concat!("LazyPoe2/", env!("CARGO_PKG_VERSION"), " (github.com/andyanthoine/LazyPoe2)"))
@@ -40,6 +43,20 @@ pub async fn price_overview(league: String, category: String) -> Result<Value, S
     }
     let url = reqwest::Url::parse_with_params(
         &format!("{API}/economy/exchange/current/overview"),
+        &[("league", league.as_str()), ("type", category.as_str())],
+    )
+    .map_err(|e| e.to_string())?;
+    get(url).await
+}
+
+/// One category of unique items: each unique's price, listings and possible modifiers.
+#[tauri::command]
+pub async fn unique_overview(league: String, category: String) -> Result<Value, String> {
+    if !UNIQUE_CATEGORIES.contains(&category.as_str()) {
+        return Err(format!("unknown unique category {category}"));
+    }
+    let url = reqwest::Url::parse_with_params(
+        &format!("{API}/economy/stash/current/item/overview"),
         &[("league", league.as_str()), ("type", category.as_str())],
     )
     .map_err(|e| e.to_string())?;
@@ -83,6 +100,7 @@ mod tests {
         tauri::async_runtime::block_on(async {
             assert!(price_details("Standard".into(), "Other".into(), "orb-of-alchemy".into()).await.is_err());
             assert!(price_details("Standard".into(), "Currency".into(), "../x".into()).await.is_err());
+            assert!(unique_overview("Standard".into(), "Currency".into()).await.is_err());
         });
     }
 
