@@ -6,7 +6,7 @@ import AppIcon from "./AppIcon.vue";
 import { modData } from "../mod-data";
 import { loadLeagues, resolveLeague } from "../prices";
 import type { ParsedItem } from "../item/parser";
-import { buildsUrl, FEW_LISTINGS, findUnique, uniqueCategory, uniqueOverview, uniquePrice, uniqueRolls, type UniqueLine } from "../unique-prices";
+import { buildsUrl, FEW_LISTINGS, findUnique, rollGrade, uniqueCategory, uniqueOverview, uniquePrice, uniqueRolls, type UniqueLine } from "../unique-prices";
 import { debugLog } from "../debug";
 import { t } from "../i18n";
 
@@ -72,7 +72,7 @@ const variants = computed(() => !!found.value?.explicitModifiers?.some((m) => m.
       <p class="label">{{ t("Where it rolled in each range") }}</p>
       <ul>
         <li v-for="(r, i) in rolls" :key="i" :title="r.lowerMayBeBetter ? t('A lower number may be better here.') : ''">
-          <b>{{ r.percent }}%</b> <span>{{ r.text }}</span><span v-if="r.lowerMayBeBetter" class="muted"> ↓?</span>
+          <b :class="rollGrade(r)">{{ r.percent }}%</b> <span>{{ r.text }}</span><span v-if="r.lowerMayBeBetter" class="muted"> ↓?</span>
         </li>
       </ul>
     </template>
@@ -87,6 +87,9 @@ const variants = computed(() => !!found.value?.explicitModifiers?.some((m) => m.
 p { margin: 0; }
 ul { list-style: none; margin: 0; padding: 0; }
 li b { display: inline-block; min-width: 3.5em; }
+.good { color: var(--good); }
+.warn { color: var(--warn); }
+.bad { color: var(--bad); }
 .price { display: flex; align-items: center; gap: 0.5em; }
 .label { color: var(--text2); }
 .price b { color: var(--accent); font-size: calc(var(--u) * 1.15); font-weight: 800; }

@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import { modData } from "./mod-data";
 import { parseItem } from "./item/parser";
-import { buildsUrl, findUnique, uniqueCategory, uniqueOverview, uniquePrice, uniqueRolls, type UniqueOverview } from "./unique-prices";
+import { buildsUrl, findUnique, rollGrade, uniqueCategory, uniqueOverview, uniquePrice, uniqueRolls, type UniqueOverview } from "./unique-prices";
 
 const invoke = vi.fn();
 vi.mock("@tauri-apps/api/core", () => ({ invoke: (...args: unknown[]) => invoke(...args) }));
@@ -54,6 +54,12 @@ describe("the unique card", () => {
     ]);
     const odd = { ...tenure, mods: [{ kind: "unique" as const, tags: [], lines: ["25(30-20)% reduced Cost", "Adds 10(10-20) to 30(20-30) Fire Damage", "-8(-10--5)% to Fire Resistance"] }] };
     expect(uniqueRolls(odd).map((r) => [r.percent, r.lowerMayBeBetter])).toEqual([[50, true], [50, false], [40, true]]);
+  });
+
+  it("colours a roll by third of its range, unless lower may be better", () => {
+    const grade = (percent: number, lowerMayBeBetter = false) => rollGrade({ text: "", percent, lowerMayBeBetter });
+    expect([0, 33, 34, 66, 67, 100].map((p) => grade(p))).toEqual(["bad", "bad", "warn", "warn", "good", "good"]);
+    expect(grade(100, true)).toBe("");
   });
 
   it("reads a category once, but asks again after a failure", async () => {

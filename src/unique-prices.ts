@@ -87,6 +87,12 @@ export function uniqueRolls(item: ParsedItem): Roll[] {
     });
 }
 
+/** The colour of a roll by third of its range; none when a higher number may not be better. */
+export function rollGrade(roll: Roll): "good" | "warn" | "bad" | "" {
+  if (roll.lowerMayBeBetter) return "";
+  return roll.percent >= 67 ? "good" : roll.percent >= 34 ? "warn" : "bad";
+}
+
 /** Under this many listings, the price is a few sellers' wish. */
 export const FEW_LISTINGS = 10;
 
